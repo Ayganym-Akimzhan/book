@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>book</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      .book:hover .like {
+        display: block;
+      }
+    </style>
+  </head>
+  <body class="bg-stone-50 text-stone-900 font-sans">
+    <nav class="bg-white border-b border-stone-200 sticky z-10">
+      <div
+        class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-around items-center gap-4"
+      >
+        <a href="index.html">
+          <h1 class="text-2xl font-serif font-bold text-blue-800">
+            LuminaBooks
+          </h1>
+        </a>
+        <input
+          type="text"
+          class="bg-zinc-100 p-4 rounded-[10px]"
+          placeholder="seacrh the book .."
+        />
+        <div class="flex items-center gap-5">
+          <p class="hover:text-blue-800 font-semibold">Home</p>
+          <p class="favourites hover:text-blue-800 font-semibold">Favourites</p>
+          <label for="genres" class="text-sm font-medium text-stone-600"
+            >Browse Genre:</label
+          >
+          <select
+            id="genres"
+            class="bg-stone-100 border border-stone-300 text-stone-900 text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block p-2.5"
+          >
+            <option selected>All Genres</option>
+            <option class="fiction">Literature</option>
+            <option class="scifi">Science Fiction</option>
+            <option class="mystery">Mystery & Thriller</option>
+            <option class="nonfiction">Non-Fiction</option>
+            <option class="fantasy">High Fantasy</option>
+          </select>
+          <p class="hover:text-blue-800 font-semibold">Sign in</p>
+        </div>
+      </div>
+    </nav>
+
+    <header class="max-w-6xl mx-auto px-4 py-12 text-center">
+      <h2 class="text-4xl md:text-5xl font-serif font-bold mb-4">
+        Discover your next favorite story.
+      </h2>
+      <p class="text-stone-600 max-w-2xl mx-auto">
+        Curated collections from indie authors and timeless classics, delivered
+        straight to your digital shelf.
+      </p>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 pb-20">
+      <div
+        class="container grid grid-cols-1 sm:grid-cols-2 h-auto lg:grid-cols-3 xl:grid-cols-4 gap-8"
+      ></div>
+      <div class="appearCont mt-20"></div>
+    </main>
+
+    <footer
+      class="bg-stone-100 border-t border-stone-200 py-10 text-center text-stone-500 text-sm"
+    >
+      <p>&copy; 2026 Lumina Books. Happy Reading.</p>
+    </footer>
+  </body>
+  <script>
+    const URL = `https://gutendex.com/books/`;
+    const container = document.querySelector(".container");
+    const favourites = document.querySelector(".favourites");
+    const header = document.querySelector("header");
+    const input = document.querySelector("input");
+    const appearCont = document.querySelector(".appearCont");
+
+    async function addBook() {
+      const promise = await fetch(URL);
+      const data = await promise.json();
+      console.log(data);
+      const booklist = data.results;
+      const value = input.value.trim().toLowerCase();
+      container.innerHTML = ``;
+      appearCont.innerHTML = ``;
+
+      for (let i = 0; i < booklist.length; i++) {
+        const book = document.createElement("div");
+
+        const bookName = booklist[i].title.trim().toLowerCase();
+        const matched = bookName.includes(value);
+
+        if (!matched) continue;
+
+        if (matched) {
+          const author = booklist[i].authors[0]?.name || "Unknown author";
+          book.innerHTML = `<div
+          class="book bg-white  rounded-xl shadow-sm border border-stone-200 overflow-hidden hover:shadow-md transition-shadow"
+        >
+
+          <div class="bg-stone-200  relative overflow-hidden">
+          <img class="like hidden absolute z-2 w-[45px] h-[45px] top-5 right-5" src="white.png" />
+
+            <img
+              src="${booklist[i].formats["image/jpeg"]}"
+              alt="Book cover"
+              class="object-cover h-100 w-full group-hover:scale-105 transition-transform duration-300"
+            />
+          </div>
+          <div class="p-4">
+            <h3 class="title font-bold text-[20px] leading-tight mb-1 hover:text-blue-800">
+            ${booklist[i].title}
+            </h3>
+            <p class="text-stone-500 text-sm mb-4">${author}</p>
+            <div class="flex justify-between items-center">
+
+                </div>
+          </div>
+        </div>`;
+          container.appendChild(book);
+          const like = book.querySelector(".like");
+
+          like.addEventListener("click", () => {
+            like.src = like.src.includes("white.png") ? "red.png" : "white.png";
+          });
+          favourites.addEventListener("click", function () {
+            if (like.src.includes("red.png")) {
+              book.style.display = "block";
+            } else {
+              book.style.display = "none";
+            }
+          });
+        }
+
+        const title = book.querySelector(".title");
+        const appear = document.createElement("div");
+        appear.innerHTML = ` <div class="appear h-auto flex gap-10">
+        <div class="cover flex flex-col gap-5 text-white">
+          <img  class="h-auto w-[450px]"
+         src="${booklist[i].formats["image/jpeg"]}"
+            alt="Book cover"/>
+        
+        </div>
+        <div class="text p-10">
+            <h1 class="font-bold text-[35px]">${booklist[i].title}</h1>
+
+          <h1 class="text-[20px]"></h1>
+
+          <h1 class="font-semibold text-[25px]">Category:</h1>
+          <p class="text-[18px] w-[500px]">${booklist[i].summaries}</p>
+        </div>
+      </div>`;
+
+        title.addEventListener("click", function () {
+          header.style.display = "none";
+          container.style.display = "none";
+          appearCont.appendChild(appear);
+        });
+      }
+    }
+    addBook();
+    input.addEventListener("input", addBook);
+  </script>
+</html>
